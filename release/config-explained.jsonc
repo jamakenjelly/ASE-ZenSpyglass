@@ -1,0 +1,237 @@
+// ZenSpyglass configuration reference
+//
+// This file is documentation only. The plugin loads "config.json", not this
+// file. Make changes in config.json and restart the server afterward.
+// Do not copy these comments into config.json because standard JSON does not
+// allow comments.
+{
+  "Targeting": {
+    // How often each player's display is refreshed.
+    // 100 milliseconds = 10 checks per second. Minimum effective value: 50.
+    "RefreshIntervalMs": 100,
+
+    // Maximum scoped targeting distance in Unreal units.
+    // One foundation is approximately 300 units, so 18000 = 60 foundations.
+    // The plugin has a hard 18000-unit limit; smaller values are allowed, but
+    // values above 18000 cannot extend the range.
+    "MaxDistance": 18000,
+
+    // Controls when a player is allowed to use the plugin:
+    // "Hotbar"    = a Spyglass must be in one of the 10 hotbar slots.
+    // "Equipped"  = a Spyglass must currently be held.
+    // "Targeting" = a Spyglass must be held with its scope raised.
+    // "None"      = no Spyglass item is required.
+    //
+    // Hotbar affects permission only. Actual target detection remains:
+    // no scope = ARK's blue panel; raised scope = ARK's green-name target.
+    "SpyglassActivationMode": "Hotbar",
+
+    // Vanilla Spyglass item blueprint used for safe class matching.
+    "SpyglassItemBlueprint": "Blueprint'/Game/PrimalEarth/Test/PrimalItem_WeaponSpyglass.PrimalItem_WeaponSpyglass'",
+
+    // Text used to recognise compatible modded Spyglass item classes.
+    // Matching is case-insensitive and each class is cached after one check.
+    "SpyglassClassNameContains": "spyglass",
+
+    // Small native aim-sweep radius in Unreal units while scoped.
+    // Lower values require more precise aim. Zero is a thin trace.
+    // Five closely matches ARK's green creature-name targeting. The plugin
+    // traces ARK's "Weapon" channel because dino body meshes ignore the
+    // ordinary Visibility channel.
+    "NativeAimCheckRadius": 5.0,
+
+    // Unscoped backup trace cap, used only if ARK's aimed-use actor did not
+    // return a dino. 3000 units is approximately 10 foundations. The dino
+    // must still be inside its normal blue-panel HUD distance.
+    "NormalInfoTraceDistance": 3000,
+
+    // Used only if a dino does not report its own blue-panel HUD distance.
+    // 1000 units is approximately 3.3 foundations.
+    "NormalInfoFallbackDistance": 1000,
+
+    // Allow living wild dino stats.
+    "ShowWildDinoStats": true,
+
+    // Allow living tamed dino stats.
+    "ShowTamedDinoStats": true,
+
+    // false = hide hostile tames while still showing your tribe and allies.
+    // true  = allow stats for hostile/enemy tames as well.
+    "ShowEnemyTameStats": false,
+
+    // Hides the ZenSpyglass panel for this many seconds after detecting a
+    // server-wide broadcast (RCON "broadcast <message>", e.g. a restart
+    // warning), so the two do not visually compete for the same on-screen
+    // space. 0 (or less) disables this and always shows the panel.
+    "SuppressSecondsAfterBroadcast": 8.0,
+
+    // Longest a manual zenspyglass.pause (RCON console command) can hold the
+    // panel hidden before it auto-resumes on its own, in case
+    // zenspyglass.resume is never sent (a missed post-command, a crashed
+    // automation script). 0 or less = no auto-expiry, stays paused until
+    // explicitly resumed. See zenspyglass.pause/.resume in the RCON console
+    // - added because auto-detecting a broadcast via AGameMode.Broadcast did
+    // not catch this server's actual "ServerChat"-triggered messages; wire
+    // these two commands into your server manager's pre/post-command hooks
+    // around a scheduled broadcast instead.
+    "ManualPauseMaxSeconds": 30.0,
+
+    // Adds a line under the compact stat line, WILD dinos only (never shown
+    // once tamed - a knocked-out mid-taming dino still counts as wild here,
+    // which is the main use case). Shows the top 3 TameFoodCandidates
+    // ranked by the game's own real per-feeding taming-affinity value for
+    // this specific dino (APrimalDinoCharacter.GetAffinityIncreaseForFood
+    // Item), each with an estimated "~Nx" quantity to fully tame it.
+    //
+    // The quantity is an APPROXIMATION - it assumes constant per-feeding
+    // effectiveness, but ARK's real affinity gain tapers off as taming
+    // approaches 100% (a curve this SDK exposes no way to integrate over).
+    // Treat it as "roughly how much to bring," not an exact count.
+    "ShowTameFoodLine": true,
+
+    // Curated candidate list this feature checks - NOT every food item in
+    // the game. Each entry is a Blueprint'/Game/...' reference (same format
+    // as SpyglassItemBlueprint above). The label shown on the panel is the
+    // item's REAL in-game name (UPrimalItem.StaticGetItemNameAndIcon - the
+    // same name a player sees in their own inventory), resolved
+    // automatically - no name to maintain here. An entry can instead be
+    // {"Path": "...", "Name": "..."} to override that with a custom
+    // (typically shorter) label if the real name ever makes the line too
+    // long.
+    //
+    // Covers, per the person running this server's own reference list: all
+    // six kibble tiers (Extraordinary/Exceptional/Superior/Regular/Simple/
+    // Basic), standard and prime meat/fish (raw and cooked), spoiled meat,
+    // advanced crops, all six berries, and several passive/specialized
+    // taming items (Beer Jar, Giant Bee Honey, Blood Pack, Angler Gel,
+    // Chitin, feces in all four dino sizes plus human). Verified against
+    // this server's own ARK Dev Kit content browser, not guessed.
+    //
+    // NOT covered - confirmed absent or unverifiable in this Dev Kit
+    // version, so deliberately left out rather than guessed: Broth of
+    // Enlightenment (Arthropluera), Deathworm Horn / Woolly Rhino Horn
+    // (Mantis), Bio Toxin. A species whose real food is one of these will
+    // show no tame-food line rather than a wrong one - add a candidate here
+    // if you find the right Blueprint path for any of them. A path that
+    // fails to resolve at all is skipped and logged, not fatal.
+    "TameFoodCandidates": [
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Kibble_Base_Special.PrimalItemConsumable_Kibble_Base_Special'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Kibble_Base_XLarge.PrimalItemConsumable_Kibble_Base_XLarge'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Kibble_Base_Large.PrimalItemConsumable_Kibble_Base_Large'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Kibble_Base_Medium.PrimalItemConsumable_Kibble_Base_Medium'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Kibble_Base_Small.PrimalItemConsumable_Kibble_Base_Small'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Kibble_Base_XSmall.PrimalItemConsumable_Kibble_Base_XSmall'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Kibble_Base.PrimalItemConsumable_Kibble_Base'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_RawPrimeMeat.PrimalItemConsumable_RawPrimeMeat'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_CookedPrimeMeat.PrimalItemConsumable_CookedPrimeMeat'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_RawMutton.PrimalItemConsumable_RawMutton'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_CookedLambChop.PrimalItemConsumable_CookedLambChop'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_RawMeat.PrimalItemConsumable_RawMeat'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_CookedMeat.PrimalItemConsumable_CookedMeat'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_RawPrimeMeat_Fish.PrimalItemConsumable_RawPrimeMeat_Fish'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_CookedPrimeMeat_Fish.PrimalItemConsumable_CookedPrimeMeat_Fish'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_RawMeat_Fish.PrimalItemConsumable_RawMeat_Fish'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_CookedMeat_Fish.PrimalItemConsumable_CookedMeat_Fish'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_SpoiledMeat.PrimalItemConsumable_SpoiledMeat'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_SweetVeggieCake.PrimalItemConsumable_SweetVeggieCake'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Veggie_Rockarrot.PrimalItemConsumable_Veggie_Rockarrot'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Veggie_Longrass.PrimalItemConsumable_Veggie_Longrass'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Veggie_Citronal.PrimalItemConsumable_Veggie_Citronal'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Veggie_Savoroot.PrimalItemConsumable_Veggie_Savoroot'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Veggie_Base.PrimalItemConsumable_Veggie_Base'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Berry_Mejoberry.PrimalItemConsumable_Berry_Mejoberry'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Berry_Azulberry.PrimalItemConsumable_Berry_Azulberry'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Berry_Tintoberry.PrimalItemConsumable_Berry_Tintoberry'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Berry_Amarberry.PrimalItemConsumable_Berry_Amarberry'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Berry_Narcoberry.PrimalItemConsumable_Berry_Narcoberry'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Berry_Stimberry.PrimalItemConsumable_Berry_Stimberry'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_BeerJar.PrimalItemConsumable_BeerJar'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_Honey.PrimalItemConsumable_Honey'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_BloodPack.PrimalItemConsumable_BloodPack'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_AnglerGel.PrimalItemResource_AnglerGel'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Chitin.PrimalItemResource_Chitin'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_HumanPoop.PrimalItemConsumable_HumanPoop'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_DinoPoopSmall.PrimalItemConsumable_DinoPoopSmall'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_DinoPoopMedium.PrimalItemConsumable_DinoPoopMedium'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_DinoPoopLarge.PrimalItemConsumable_DinoPoopLarge'",
+      "Blueprint'/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemConsumable_DinoPoopMassive.PrimalItemConsumable_DinoPoopMassive'"
+    ]
+  },
+
+  "HUD": {
+    // Overall size of the text block. Lower is smaller.
+    "DisplayScale": 0.60,
+
+    // How long each refreshed notification remains visible, in seconds.
+    // This should stay above the refresh interval to prevent flicker.
+    "DisplayTimeSeconds": 0.35,
+
+    // Notification slot used by the plugin. Change this only if another
+    // plugin uses the same slot and replaces ZenSpyglass messages.
+    "MessageTypeId": 7351
+  },
+
+  "Coordinates": {
+    // Show player GPS coordinates while the Spyglass requirement is met.
+    "Enabled": true,
+
+    // Initial GPS side for players without a saved preference. No longer has
+    // a visible effect - GPS is now always its own top line rather than
+    // sharing a line with anything - kept only so /gpsleft and /gpsright
+    // still have somewhere to save a preference if that gets wired back in.
+    // Supported values: "Left" and "Right".
+    "DefaultSide": "Right",
+
+    // Player chat commands for changing and saving the GPS side (see the
+    // DefaultSide note above - currently inert).
+    "LeftCommand": "/gpsleft",
+    "RightCommand": "/gpsright",
+
+    // Number of digits after the decimal point for latitude/longitude.
+    "DecimalPlaces": 1,
+
+    // Text colour. RGB accepts 0-255 values. Alpha accepts either 0-1 or
+    // 0-255; 1 means fully opaque.
+    "ColorRGBA_R": 255,
+    "ColorRGBA_G": 255,
+    "ColorRGBA_B": 255,
+    "ColorRGBA_A": 1
+  },
+
+  "ExtraInfo": {
+    // false shows only the dino heading; true also shows health, torpor, and
+    // the one compact line of allocated stat points.
+    "Enabled": true
+  },
+
+  "StatsToShow": {
+    // Set an individual entry to false to hide that stat.
+    "HP": true,
+    "Stam": true,
+    "Weight": true,
+    "Dmg": true,
+    "Oxy": true,
+    "Mov": true,
+    "Food": true,
+    "Water": false
+  },
+
+  "Localization": {
+    // Change only the displayed words; these do not affect calculations.
+    // The eight stat labels are short by design - they all sit on one line.
+    "Lvl": "Lvl",
+    "GPS": "GPS",
+    "Lat": "Lat",
+    "Lon": "Lon",
+    "Health": "Health",
+    "Torpor": "Torpor",
+    "HP": "HP",
+    "Stam": "ST",
+    "Weight": "WE",
+    "Dmg": "DM",
+    "Oxy": "OX",
+    "Mov": "MO",
+    "Food": "FO",
+    "Water": "WA"
+  }
+}

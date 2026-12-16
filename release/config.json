@@ -1,0 +1,66 @@
+{
+  "Targeting": {
+    "RefreshIntervalMs": 100,
+    "MaxDistance": 18000,
+    "SpyglassActivationMode": "Hotbar",
+    "SpyglassItemBlueprint": "Blueprint'/Game/PrimalEarth/Test/PrimalItem_WeaponSpyglass.PrimalItem_WeaponSpyglass'",
+    "SpyglassClassNameContains": "spyglass",
+    "NativeAimCheckRadius": 5.0,
+    "NormalInfoTraceDistance": 4000,
+    "NormalInfoFallbackDistance": 1500,
+    "ShowWildDinoStats": true,
+    "ShowTamedDinoStats": true,
+    "ShowEnemyTameStats": false,
+    "SuppressSecondsAfterBroadcast": 8.0,
+    "ManualPauseMaxSeconds": 30.0,
+    "ShowTameFoodLine": true,
+    "TameFoodExcludeNames": [
+
+    ]
+  },
+  "HUD": {
+    "DisplayScale": 0.6,
+    "DisplayTimeSeconds": 0.35,
+    "MessageTypeId": 7351
+  },
+  "Coordinates": {
+    "Enabled": true,
+    "DefaultSide": "Right",
+    "LeftCommand": "/gpsleft",
+    "RightCommand": "/gpsright",
+    "DecimalPlaces": 1,
+    "ColorRGBA_R": 255,
+    "ColorRGBA_G": 255,
+    "ColorRGBA_B": 255,
+    "ColorRGBA_A": 1
+  },
+  "ExtraInfo": {
+    "Enabled": true
+  },
+  "StatsToShow": {
+    "HP": true,
+    "Stam": true,
+    "Weight": true,
+    "Dmg": true,
+    "Oxy": true,
+    "Mov": true,
+    "Food": true,
+    "Water": false
+  },
+  "Localization": {
+    "Lvl": "Lvl",
+    "GPS": "GPS",
+    "Lat": "Lat",
+    "Lon": "Lon",
+    "Health": "Health",
+    "Torpor": "Torpor",
+    "HP": "HP",
+    "Stam": "ST",
+    "Weight": "WE",
+    "Dmg": "DM",
+    "Oxy": "OX",
+    "Mov": "MO",
+    "Food": "FO",
+    "Water": "WA"
+  }
+}

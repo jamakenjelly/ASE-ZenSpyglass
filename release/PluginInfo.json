@@ -1,0 +1,8 @@
+{
+  "FullName": "ZenSpyglass",
+  "Description": "Shows compact creature level-point stats and player GPS while visibly aiming at a living dino.",
+  "Version": 1.8,
+  "MinApiVersion": 3.4,
+  "ResourceId": 0,
+  "Dependencies": []
+}
